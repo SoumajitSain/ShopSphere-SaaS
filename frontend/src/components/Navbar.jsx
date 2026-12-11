@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const BrandMark = () => (
@@ -29,8 +29,20 @@ const Navbar = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [selectedSection, setSelectedSection] = useState('catalog');
   const dropdownRef = useRef(null);
+  const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setSelectedSection(null);
+    } else if (location.hash === '#catalog-grid') {
+      setSelectedSection('collections');
+    } else {
+      setSelectedSection('catalog');
+    }
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
@@ -54,11 +66,36 @@ const Navbar = () => {
     setAccountMenuOpen(false);
   };
 
+  const handleCatalogClick = () => {
+    setSelectedSection('catalog');
+    closeAll();
+  };
+
+  const handleCollectionsClick = (e) => {
+    setSelectedSection('collections');
+    closeAll();
+    if (location.pathname === '/') {
+      const target = document.getElementById('catalog-grid');
+      if (target) {
+        e.preventDefault();
+        window.history.replaceState(null, '', '/#catalog-grid');
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  const isCatalogActive = location.pathname === '/' && selectedSection === 'catalog';
+  const isCollectionsActive = location.pathname === '/' && selectedSection === 'collections';
+
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Custom Geometric Brand Identity */}
-        <Link to="/" onClick={closeAll} className="group flex items-center gap-3">
+        <Link
+          to="/"
+          onClick={handleCatalogClick}
+          className="group flex items-center gap-3"
+        >
           <BrandMark />
           <div className="leading-none">
             <div className="flex items-center gap-1.5">
@@ -77,30 +114,30 @@ const Navbar = () => {
 
         {/* Center: Primary Navigation */}
         <nav className="hidden items-center gap-6 md:flex">
-          <NavLink
+          <Link
             to="/"
-            end
-            className={({ isActive }) =>
-              `relative py-1 text-sm font-semibold transition ${
-                isActive ? 'text-teal-700' : 'text-slate-600 hover:text-slate-950'
-              }`
-            }
+            onClick={handleCatalogClick}
+            className={`relative py-1 text-sm font-semibold transition ${
+              isCatalogActive ? 'text-teal-700' : 'text-slate-600 hover:text-slate-950'
+            }`}
           >
-            {({ isActive }) => (
-              <>
-                Catalog
-                {isActive && (
-                  <span className="absolute inset-x-0 -bottom-[19px] h-0.5 rounded-full bg-teal-700" />
-                )}
-              </>
+            Catalog
+            {isCatalogActive && (
+              <span className="absolute inset-x-0 -bottom-[19px] h-0.5 rounded-full bg-teal-700" />
             )}
-          </NavLink>
+          </Link>
 
           <a
             href="/#catalog-grid"
-            className="text-sm font-semibold text-slate-600 transition hover:text-slate-950"
+            onClick={handleCollectionsClick}
+            className={`relative py-1 text-sm font-semibold transition ${
+              isCollectionsActive ? 'text-teal-700' : 'text-slate-600 hover:text-slate-950'
+            }`}
           >
             Collections
+            {isCollectionsActive && (
+              <span className="absolute inset-x-0 -bottom-[19px] h-0.5 rounded-full bg-teal-700" />
+            )}
           </a>
 
           {isAdmin && (
@@ -231,14 +268,21 @@ const Navbar = () => {
       {mobileMenuOpen && (
         <div className="border-t border-stone-200 bg-white px-4 py-4 shadow-lg md:hidden">
           <div className="flex flex-col space-y-2">
-            <NavLink
+            <Link
               to="/"
-              end
-              onClick={closeAll}
+              onClick={handleCatalogClick}
               className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-stone-100"
             >
               Catalog Storefront
-            </NavLink>
+            </Link>
+
+            <a
+              href="/#catalog-grid"
+              onClick={handleCollectionsClick}
+              className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-stone-100"
+            >
+              Collections
+            </a>
 
             {isAdmin && (
               <NavLink
