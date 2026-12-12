@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -9,6 +9,7 @@ const FALLBACK_IMAGE = 'https://placehold.co/600x600?text=ShopSphere+Product';
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { addToCart, openCheckoutWithItem } = useCart();
 
@@ -46,22 +47,34 @@ const ProductDetails = () => {
 
   const handleIncreaseQty = () => {
     if (!product) return;
-    setQuantity((prev) => Math.min(Math.max(1, product.stock), prev + 1));
+    setQuantity((prev) => Math.min(Math.max(1, Number(product.stock) || 1), prev + 1));
   };
 
   const handleAddToCart = () => {
-    if (!product || product.stock <= 0) return;
-    addToCart(product, quantity);
+    if (!product || Number(product.stock) <= 0) return;
+    addToCart?.(product, quantity);
     setAddedNotice(`Added ${quantity} × ${product.name} to cart.`);
   };
 
   const handleBuyNow = () => {
-    if (!product || product.stock <= 0) return;
+    if (!product || Number(product.stock) <= 0) return;
     if (!isAuthenticated) {
-      navigate('/login');
+      navigate('/login', { state: { from: location } });
       return;
     }
-    openCheckoutWithItem(product, quantity);
+
+    addToCart?.(product, quantity);
+
+    if (typeof openCheckoutWithItem === 'function') {
+      openCheckoutWithItem(product, quantity);
+    }
+
+    setAddedNotice(
+      `Ready to checkout: ${quantity} × ${product.name} (₹${(
+        Number(product.price) * quantity
+      ).toLocaleString('en-IN')}).`
+    );
+    navigate('/checkout', { state: { buyNowItem: { product, quantity } } });
   };
 
   if (loading) {
@@ -89,7 +102,8 @@ const ProductDetails = () => {
   }
 
   const outOfStock = Number(product.stock) <= 0;
-  const displayImage = product.image && product.image.trim() ? product.image.trim() : FALLBACK_IMAGE;
+  const displayImage =
+    product.image && product.image.trim() ? product.image.trim() : FALLBACK_IMAGE;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -175,7 +189,7 @@ const ProductDetails = () => {
                 <button
                   type="button"
                   onClick={handleIncreaseQty}
-                  disabled={outOfStock || quantity >= product.stock}
+                  disabled={outOfStock || quantity >= Number(product.stock)}
                   aria-label="Increase quantity"
                   className="cursor-pointer px-3.5 py-2 text-sm font-bold text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -202,7 +216,7 @@ const ProductDetails = () => {
                 type="button"
                 onClick={handleBuyNow}
                 disabled={outOfStock}
-                className="cursor-pointer rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="relative z-10 cursor-pointer rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Buy Now &middot; ₹{(Number(product.price) * quantity).toLocaleString('en-IN')}
               </button>

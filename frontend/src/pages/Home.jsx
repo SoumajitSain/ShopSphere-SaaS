@@ -122,18 +122,27 @@ const Home = () => {
 
   return (
     <div className="pb-14 sm:pb-16">
-      {/* Dark Architectural Hero Banner */}
-      <section className="border-b border-slate-800 bg-slate-950 text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-7 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
+      {/* Ethereal Dark Architectural Hero Banner */}
+      <section className="relative overflow-hidden border-b border-slate-800/90 bg-slate-950 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-1/5 h-80 w-80 rounded-full bg-amber-300/10 blur-3xl"
+        />
+
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-7 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-16">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-[11px] font-semibold text-teal-300 sm:px-3.5 sm:text-xs">
-              <span className="h-2 w-2 rounded-full bg-teal-400" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-[11px] font-semibold text-teal-200 shadow-xs backdrop-blur-sm sm:px-3.5 sm:text-xs">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-teal-300" />
               Global Brand &amp; Live Inventory Engine
             </div>
 
             <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.12]">
               Modern commerce built on{' '}
-              <span className="bg-gradient-to-r from-teal-300 via-emerald-300 to-amber-200 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-teal-200 via-emerald-200 to-amber-200 bg-clip-text text-transparent">
                 verified stock clarity.
               </span>
             </h1>
@@ -143,38 +152,50 @@ const Home = () => {
               North America, the European Union, South Africa, and Latin America.
             </p>
 
-            <div className="mt-6 grid max-w-lg grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-3 sm:mt-8 sm:gap-4 sm:p-4">
-              <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[11px]">
+            {/* Luminous Customer-Friendly Metrics Strip */}
+            <div className="mt-6 grid max-w-xl grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 shadow-xl backdrop-blur-md sm:mt-8 sm:gap-3 sm:p-3.5">
+              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-teal-400/30 hover:bg-slate-900/90 sm:p-3">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-300 sm:text-[11px]">
                   Listed SKUs
                 </span>
-                <span className="mt-1 block text-lg font-bold text-white tabular-nums sm:text-xl">
+                <span className="mt-1 block text-lg font-extrabold text-white tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.total}
                 </span>
+                <span className="mt-0.5 block text-[10px] text-slate-400">
+                  Items in catalog
+                </span>
               </div>
-              <div className="border-x border-slate-800 px-2.5 sm:px-4">
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[11px]">
+
+              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/30 hover:bg-slate-900/90 sm:p-3">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-200/90 sm:text-[11px]">
                   Ready to Ship
                 </span>
-                <span className="mt-1 block text-lg font-bold text-teal-300 tabular-nums sm:text-xl">
+                <span className="mt-1 block text-lg font-extrabold text-teal-300 tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.inStock}
                 </span>
+                <span className="mt-0.5 block text-[10px] text-slate-400">
+                  Available right now
+                </span>
               </div>
-              <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[11px]">
+
+              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/30 hover:bg-slate-900/90 sm:p-3">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-200/90 sm:text-[11px]">
                   Global Regions
                 </span>
-                <span className="mt-1 block text-lg font-bold text-amber-300 tabular-nums sm:text-xl">
+                <span className="mt-1 block text-lg font-extrabold text-amber-300 tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.activeRegions}
+                </span>
+                <span className="mt-0.5 block text-[10px] text-slate-400">
+                  Sourcing hubs
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Top-Selling Spotlight Card */}
+          {/* Right Ethereal Top-Selling Spotlight Card */}
           <div className="lg:col-span-5">
             {spotlightProduct ? (
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl sm:rounded-3xl">
+              <div className="group relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-slate-900/95 via-slate-900 to-slate-950 shadow-[0_20px_60px_-15px_rgba(20,184,166,0.25)] transition duration-500 hover:-translate-y-1 hover:border-teal-400/40 sm:rounded-3xl">
                 <div className="relative h-44 w-full overflow-hidden bg-slate-800 sm:h-56">
                   <img
                     src={spotlightProduct.image || FALLBACK_IMAGE}
@@ -182,9 +203,13 @@ const Home = () => {
                     onError={(e) => {
                       e.currentTarget.src = FALLBACK_IMAGE;
                     }}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
-                  <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 sm:left-4 sm:top-4 sm:px-3 sm:text-[11px]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"
+                  />
+                  <span className="absolute left-3 top-3 rounded-full border border-amber-200/60 bg-gradient-to-r from-amber-300 to-amber-400 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 shadow-sm sm:left-4 sm:top-4 sm:px-3 sm:text-[11px]">
                     Top Selling · {spotlightProduct.region || 'India & Asia'}
                   </span>
                 </div>
@@ -193,21 +218,28 @@ const Home = () => {
                     <span className="truncate font-semibold uppercase tracking-wider text-teal-300">
                       {spotlightProduct.brand || spotlightProduct.category}
                     </span>
-                    <span className="shrink-0 tabular-nums">{spotlightProduct.stock} in stock</span>
+                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300 tabular-nums">
+                      {spotlightProduct.stock} in stock
+                    </span>
                   </div>
-                  <h2 className="mt-1 text-base font-bold text-white sm:mt-1.5 sm:text-lg">
+                  <h2 className="mt-1.5 text-base font-bold text-white transition group-hover:text-teal-200 sm:text-lg">
                     {spotlightProduct.name}
                   </h2>
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
                     {spotlightProduct.description}
                   </p>
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-800 pt-3.5 sm:mt-5 sm:pt-4">
-                    <span className="text-lg font-extrabold text-white tabular-nums sm:text-xl">
-                      ₹{Number(spotlightProduct.price).toLocaleString('en-IN')}
-                    </span>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3.5 sm:mt-5 sm:pt-4">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+                        Featured Price
+                      </span>
+                      <span className="text-lg font-extrabold text-white tabular-nums sm:text-xl">
+                        ₹{Number(spotlightProduct.price).toLocaleString('en-IN')}
+                      </span>
+                    </div>
                     <Link
                       to={`/products/${spotlightProduct._id}`}
-                      className="rounded-xl bg-teal-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-teal-300 sm:px-4"
+                      className="rounded-xl bg-gradient-to-r from-teal-300 to-emerald-300 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm transition hover:brightness-105 sm:px-4"
                     >
                       Inspect Item &rarr;
                     </Link>
@@ -215,7 +247,7 @@ const Home = () => {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:rounded-3xl sm:p-7">
+              <div className="rounded-2xl border border-white/15 bg-slate-900/90 p-5 backdrop-blur-md sm:rounded-3xl sm:p-7">
                 <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
                   Catalog Ready for Launch
                 </span>
