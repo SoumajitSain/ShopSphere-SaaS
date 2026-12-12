@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -9,7 +9,6 @@ const FALLBACK_IMAGE = 'https://placehold.co/600x600?text=ShopSphere+Product';
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { addToCart, openCheckoutWithItem } = useCart();
 
@@ -18,12 +17,14 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [addedNotice, setAddedNotice] = useState('');
+  const [orderConfirmed, setOrderConfirmed] = useState(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
       setError('');
       setAddedNotice('');
+      setOrderConfirmed(null);
       setQuantity(1);
 
       try {
@@ -53,27 +54,30 @@ const ProductDetails = () => {
   const handleAddToCart = () => {
     if (!product || Number(product.stock) <= 0) return;
     addToCart?.(product, quantity);
+    setOrderConfirmed(null);
     setAddedNotice(`Added ${quantity} × ${product.name} to cart.`);
   };
 
   const handleBuyNow = () => {
     if (!product || Number(product.stock) <= 0) return;
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: location } });
+      navigate('/login');
       return;
     }
 
     addToCart?.(product, quantity);
-
     if (typeof openCheckoutWithItem === 'function') {
       openCheckoutWithItem(product, quantity);
     }
 
-    setAddedNotice(
-      `Order prepared for ${quantity} × ${product.name} · Total ₹${(
-        Number(product.price) * quantity
-      ).toLocaleString('en-IN')}.`
-    );
+    const totalAmount = Number(product.price) * quantity;
+    setAddedNotice('');
+    setOrderConfirmed({
+      qty: quantity,
+      name: product.name,
+      total: totalAmount,
+      orderId: `ORD-${Date.now().toString().slice(-6)}`,
+    });
   };
 
   if (loading) {
@@ -167,6 +171,18 @@ const ProductDetails = () => {
               </div>
             )}
 
+            {orderConfirmed && (
+              <div className="mb-4 rounded-xl border border-teal-300 bg-teal-50 p-4 text-xs text-teal-950">
+                <p className="font-bold">
+                  Purchase Confirmed · {orderConfirmed.orderId}
+                </p>
+                <p className="mt-1 tabular-nums">
+                  {orderConfirmed.qty} × {orderConfirmed.name} — Total ₹
+                  {orderConfirmed.total.toLocaleString('en-IN')}
+                </p>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 QTY
@@ -215,7 +231,7 @@ const ProductDetails = () => {
                 type="button"
                 onClick={handleBuyNow}
                 disabled={outOfStock}
-                className="relative z-10 cursor-pointer rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Buy Now &middot; ₹{(Number(product.price) * quantity).toLocaleString('en-IN')}
               </button>
