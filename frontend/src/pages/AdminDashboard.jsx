@@ -255,30 +255,30 @@ const AdminDashboard = () => {
       )}
 
       {/* KPI Metrics Row */}
-      <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 sm:text-xs">
             Total Products
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-950 tabular-nums">
+          <p className="mt-2 text-xl font-bold text-slate-950 tabular-nums sm:text-2xl">
             {loading ? '—' : stats?.totalProducts ?? 0}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 sm:text-xs">
             Registered Users
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-950 tabular-nums">
+          <p className="mt-2 text-xl font-bold text-slate-950 tabular-nums sm:text-2xl">
             {loading ? '—' : stats?.totalUsers ?? 0}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 sm:text-xs">
             Stock Alerts
           </p>
-          <p className="mt-2 text-2xl font-bold text-amber-700 tabular-nums">
+          <p className="mt-2 text-xl font-bold text-amber-700 tabular-nums sm:text-2xl">
             {loading
               ? '—'
               : (stats?.lowStockCount ?? 0) + (stats?.outOfStockCount ?? 0)}
@@ -288,11 +288,11 @@ const AdminDashboard = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 sm:text-xs">
             Inventory Valuation
           </p>
-          <p className="mt-2 text-2xl font-bold text-teal-800 tabular-nums">
+          <p className="mt-2 break-words text-lg font-bold text-teal-800 tabular-nums sm:text-2xl">
             {loading
               ? '—'
               : `₹${Number(stats?.inventoryValue ?? 0).toLocaleString('en-IN')}`}
