@@ -70,11 +70,10 @@ const ProductDetails = () => {
     }
 
     setAddedNotice(
-      `Ready to checkout: ${quantity} × ${product.name} (₹${(
+      `Order prepared for ${quantity} × ${product.name} · Total ₹${(
         Number(product.price) * quantity
-      ).toLocaleString('en-IN')}).`
+      ).toLocaleString('en-IN')}.`
     );
-    navigate('/checkout', { state: { buyNowItem: { product, quantity } } });
   };
 
   if (loading) {

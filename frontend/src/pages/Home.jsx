@@ -152,40 +152,40 @@ const Home = () => {
               North America, the European Union, South Africa, and Latin America.
             </p>
 
-            {/* Luminous Customer-Friendly Metrics Strip */}
+            {/* Aligned Customer-Friendly Metrics Strip */}
             <div className="mt-6 grid max-w-xl grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 shadow-xl backdrop-blur-md sm:mt-8 sm:gap-3 sm:p-3.5">
-              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-teal-400/30 hover:bg-slate-900/90 sm:p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-300 sm:text-[11px]">
+              <div className="flex min-w-0 flex-col justify-between rounded-xl border border-transparent bg-slate-900/70 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-teal-400/30 hover:bg-slate-900/95 sm:p-3">
+                <span className="block truncate text-[9px] font-bold uppercase tracking-wider text-slate-300 sm:text-[11px]">
                   Listed SKUs
                 </span>
-                <span className="mt-1 block text-lg font-extrabold text-white tabular-nums sm:text-2xl">
+                <span className="my-1 block text-lg font-extrabold leading-none text-white tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.total}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-slate-400">
+                <span className="block truncate text-[10px] text-slate-400">
                   Items in catalog
                 </span>
               </div>
 
-              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/30 hover:bg-slate-900/90 sm:p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-200/90 sm:text-[11px]">
+              <div className="flex min-w-0 flex-col justify-between rounded-xl border border-transparent bg-slate-900/70 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-emerald-400/30 hover:bg-slate-900/95 sm:p-3">
+                <span className="block truncate text-[9px] font-bold uppercase tracking-wider text-emerald-200/90 sm:text-[11px]">
                   Ready to Ship
                 </span>
-                <span className="mt-1 block text-lg font-extrabold text-teal-300 tabular-nums sm:text-2xl">
+                <span className="my-1 block text-lg font-extrabold leading-none text-teal-300 tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.inStock}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-slate-400">
-                  Available right now
+                <span className="block truncate text-[10px] text-slate-400">
+                  Available now
                 </span>
               </div>
 
-              <div className="group rounded-xl border border-transparent bg-slate-900/65 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/30 hover:bg-slate-900/90 sm:p-3">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-200/90 sm:text-[11px]">
+              <div className="flex min-w-0 flex-col justify-between rounded-xl border border-transparent bg-slate-900/70 p-2.5 transition duration-300 hover:-translate-y-0.5 hover:border-amber-300/30 hover:bg-slate-900/95 sm:p-3">
+                <span className="block truncate text-[9px] font-bold uppercase tracking-wider text-amber-200/90 sm:text-[11px]">
                   Global Regions
                 </span>
-                <span className="mt-1 block text-lg font-extrabold text-amber-300 tabular-nums sm:text-2xl">
+                <span className="my-1 block text-lg font-extrabold leading-none text-amber-300 tabular-nums sm:text-2xl">
                   {loading ? '—' : metrics.activeRegions}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-slate-400">
+                <span className="block truncate text-[10px] text-slate-400">
                   Sourcing hubs
                 </span>
               </div>
