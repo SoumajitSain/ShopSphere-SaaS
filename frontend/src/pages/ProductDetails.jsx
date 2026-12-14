@@ -9,7 +9,7 @@ const FALLBACK_IMAGE = 'https://placehold.co/600x600?text=ShopSphere+Product';
 const PAYMENT_METHODS = [
   { id: 'UPI', label: 'UPI', hint: 'GPay, PhonePe, Paytm or UPI ID' },
   { id: 'Card', label: 'Card', hint: 'Credit or Debit Card' },
-  { id: 'Cash', label: 'Cash', hint: 'Cash on Delivery (COD)' },
+  { id: 'Cash on Delivery', label: 'Cash', hint: 'Cash on Delivery (COD)' },
 ];
 
 const ProductDetails = () => {
@@ -26,8 +26,10 @@ const ProductDetails = () => {
 
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('UPI');
-  const [upiId, setUpiId] = useState('');
-  const [cardLast4, setCardLast4] = useState('');
+  const [paymentRef, setPaymentRef] = useState('');
+  const [deliveryCity, setDeliveryCity] = useState('Durgapur, WB');
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState('');
   const [orderConfirmed, setOrderConfirmed] = useState(null);
 
   useEffect(() => {
@@ -35,6 +37,7 @@ const ProductDetails = () => {
       setLoading(true);
       setError('');
       setAddedNotice('');
+      setOrderError('');
       setPaymentOpen(false);
       setOrderConfirmed(null);
       setQuantity(1);
@@ -67,6 +70,7 @@ const ProductDetails = () => {
     if (!product || Number(product.stock) <= 0) return;
     addToCart?.(product, quantity);
     setOrderConfirmed(null);
+    setOrderError('');
     setAddedNotice(`Added ${quantity} × ${product.name} to cart.`);
   };
 
@@ -83,34 +87,50 @@ const ProductDetails = () => {
     }
 
     setAddedNotice('');
+    setOrderError('');
     setOrderConfirmed(null);
     setPaymentOpen(true);
   };
 
-  const handleCompletePayment = (e) => {
+  const handleCompletePayment = async (e) => {
     e.preventDefault();
-    if (!product || Number(product.stock) <= 0) return;
+    if (!product || Number(product.stock) <= 0 || submittingOrder) return;
 
-    const totalAmount = Number(product.price) * quantity;
-    const cleanUpi = upiId.trim();
-    const cleanCard = cardLast4.replace(/\D/g, '').slice(-4);
+    setSubmittingOrder(true);
+    setOrderError('');
 
-    let methodDetail = 'Pay cash upon delivery';
-    if (paymentMethod === 'UPI') {
-      methodDetail = cleanUpi ? `UPI (${cleanUpi})` : 'UPI Instant Pay';
-    } else if (paymentMethod === 'Card') {
-      methodDetail = cleanCard ? `Card ending in •••• ${cleanCard}` : 'Debit / Credit Card';
+    try {
+      const cleanRef = paymentRef.trim();
+      const { data } = await axiosClient.post('/orders', {
+        items: [{ productId: product._id, quantity }],
+        paymentMethod,
+        paymentReference: cleanRef || undefined,
+        deliveryCity: deliveryCity.trim() || 'Durgapur, WB',
+      });
+
+      const updatedStock = Math.max(0, Number(product.stock) - quantity);
+      setProduct((prev) => (prev ? { ...prev, stock: updatedStock } : prev));
+      setQuantity((prev) => Math.max(1, Math.min(prev, Math.max(1, updatedStock))));
+      setPaymentOpen(false);
+      setPaymentRef('');
+
+      const created = data.order;
+      setOrderConfirmed({
+        qty: quantity,
+        name: product.name,
+        total: created?.totalAmount ?? Number(product.price) * quantity,
+        method: created?.paymentMethod ?? paymentMethod,
+        reference: created?.paymentReference ?? '',
+        city: created?.deliveryCity ?? (deliveryCity.trim() || 'Durgapur, WB'),
+        orderId: created?._id ? `ORD-${String(created._id).slice(-6).toUpperCase()}` : 'CONFIRMED',
+      });
+    } catch (err) {
+      setOrderError(
+        err.response?.data?.message || 'Unable to place order. Please try again.'
+      );
+    } finally {
+      setSubmittingOrder(false);
     }
-
-    setPaymentOpen(false);
-    setOrderConfirmed({
-      qty: quantity,
-      name: product.name,
-      total: totalAmount,
-      method: paymentMethod,
-      methodDetail,
-      orderId: `ORD-${Date.now().toString().slice(-6)}`,
-    });
   };
 
   if (loading) {
@@ -205,6 +225,12 @@ const ProductDetails = () => {
               </div>
             )}
 
+            {orderError && (
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800">
+                {orderError}
+              </div>
+            )}
+
             {orderConfirmed && (
               <div className="mb-4 rounded-xl border border-teal-300 bg-teal-50 p-4 text-xs text-teal-950">
                 <p className="font-bold">
@@ -212,9 +238,12 @@ const ProductDetails = () => {
                 </p>
                 <p className="mt-1 tabular-nums">
                   {orderConfirmed.qty} × {orderConfirmed.name} — Total ₹
-                  {orderConfirmed.total.toLocaleString('en-IN')}
+                  {Number(orderConfirmed.total).toLocaleString('en-IN')}
                 </p>
-                <p className="mt-0.5 text-teal-800">{orderConfirmed.methodDetail}</p>
+                <p className="mt-0.5 text-teal-800">
+                  Delivery: {orderConfirmed.city}
+                  {orderConfirmed.reference ? ` · Ref: ${orderConfirmed.reference}` : ''}
+                </p>
               </div>
             )}
 
@@ -243,7 +272,10 @@ const ProductDetails = () => {
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setPaymentMethod(item.id)}
+                        onClick={() => {
+                          setPaymentMethod(item.id);
+                          setPaymentRef('');
+                        }}
                         className={`cursor-pointer rounded-xl border px-3 py-2 text-left transition ${
                           selected
                             ? 'border-teal-700 bg-teal-700 text-white shadow-xs'
@@ -263,47 +295,65 @@ const ProductDetails = () => {
                   })}
                 </div>
 
-                {paymentMethod === 'UPI' && (
-                  <div className="mt-3">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {paymentMethod === 'UPI' && (
+                    <div>
+                      <label
+                        htmlFor="upi-input"
+                        className="block text-[11px] font-semibold text-slate-700"
+                      >
+                        UPI ID (optional)
+                      </label>
+                      <input
+                        id="upi-input"
+                        type="text"
+                        value={paymentRef}
+                        onChange={(e) => setPaymentRef(e.target.value)}
+                        placeholder="name@okicici"
+                        className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-600"
+                      />
+                    </div>
+                  )}
+
+                  {paymentMethod === 'Card' && (
+                    <div>
+                      <label
+                        htmlFor="card-input"
+                        className="block text-[11px] font-semibold text-slate-700"
+                      >
+                        Card Last 4 / Ref (optional)
+                      </label>
+                      <input
+                        id="card-input"
+                        type="text"
+                        maxLength={24}
+                        value={paymentRef}
+                        onChange={(e) => setPaymentRef(e.target.value)}
+                        placeholder="CARD-4242"
+                        className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-600"
+                      />
+                    </div>
+                  )}
+
+                  <div>
                     <label
-                      htmlFor="upi-input"
+                      htmlFor="city-input"
                       className="block text-[11px] font-semibold text-slate-700"
                     >
-                      UPI ID (optional)
+                      Delivery City
                     </label>
                     <input
-                      id="upi-input"
+                      id="city-input"
                       type="text"
-                      value={upiId}
-                      onChange={(e) => setUpiId(e.target.value)}
-                      placeholder="name@okicici or mobile@upi"
+                      value={deliveryCity}
+                      onChange={(e) => setDeliveryCity(e.target.value)}
+                      placeholder="Durgapur, WB"
                       className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-600"
                     />
                   </div>
-                )}
+                </div>
 
-                {paymentMethod === 'Card' && (
-                  <div className="mt-3">
-                    <label
-                      htmlFor="card-input"
-                      className="block text-[11px] font-semibold text-slate-700"
-                    >
-                      Last 4 Digits of Card (optional)
-                    </label>
-                    <input
-                      id="card-input"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      value={cardLast4}
-                      onChange={(e) => setCardLast4(e.target.value)}
-                      placeholder="4242"
-                      className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs text-slate-900 tabular-nums focus:border-teal-600"
-                    />
-                  </div>
-                )}
-
-                {paymentMethod === 'Cash' && (
+                {paymentMethod === 'Cash on Delivery' && (
                   <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
                     Pay ₹{totalPrice.toLocaleString('en-IN')} in cash when your order arrives.
                   </p>
@@ -311,9 +361,12 @@ const ProductDetails = () => {
 
                 <button
                   type="submit"
-                  className="mt-3.5 w-full cursor-pointer rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-teal-700"
+                  disabled={submittingOrder}
+                  className="mt-3.5 w-full cursor-pointer rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Confirm {paymentMethod} Payment · ₹{totalPrice.toLocaleString('en-IN')}
+                  {submittingOrder
+                    ? 'Placing Order...'
+                    : `Confirm ${paymentMethod} · ₹${totalPrice.toLocaleString('en-IN')}`}
                 </button>
               </form>
             )}
